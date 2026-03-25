@@ -1,0 +1,7 @@
+{
+  "region": "Sample Rural Region",
+  "season": "Kharif",
+  "rainfall_mm": 650,
+  "temperature_c_avg": 28,
+  "forecast_confidence": 0.76
+}

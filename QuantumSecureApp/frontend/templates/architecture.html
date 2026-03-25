@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="arch-hero">
+  <h2 class="arch-title" data-i18n="arch.title">System Architecture</h2>
+  <p class="arch-subtitle" data-i18n="arch.subtitle">
+    End-to-end design of the <strong>Quantum Rural Resource Optimizer</strong> —
+    from the farmer's browser through Flask, Qiskit, and IBM Quantum Cloud.
+  </p>
+</section>
+
+<!-- Layer legend strips -->
+<div class="arch-legend-row">
+  <span class="leg-chip leg-ui" data-i18n="arch.legend.ui">Frontend / UI</span>
+  <span class="leg-chip leg-backend" data-i18n="arch.legend.backend">Flask Backend</span>
+  <span class="leg-chip leg-quantum" data-i18n="arch.legend.quantum">Quantum Module</span>
+  <span class="leg-chip leg-ibm" data-i18n="arch.legend.ibm">IBM Quantum Cloud</span>
+  <span class="leg-chip leg-data" data-i18n="arch.legend.data">Data Layer</span>
+  <span class="leg-chip leg-ext" data-i18n="arch.legend.ext">External API</span>
+</div>
+
+<!-- Diagram viewer -->
+<div class="arch-diagram-wrap" id="diagramWrap">
+  <div class="arch-toolbar">
+    <button class="arch-btn" id="btnZoomIn"  title="Zoom in">＋</button>
+    <button class="arch-btn" id="btnZoomOut" title="Zoom out">－</button>
+    <button class="arch-btn" id="btnReset"   title="Reset zoom">⟳ Reset</button>
+    <a class="arch-btn arch-dl" id="btnDownload"
+       href="/api/architecture-diagram" download="system_architecture.png"
+       title="Download PNG">⬇ Download PNG</a>
+    <button class="arch-btn arch-regen" id="btnRegen" title="Regenerate diagram">
+      ↻ Regenerate
+    </button>
+    <span class="arch-status" id="regenStatus"></span>
+  </div>
+
+  <div class="arch-scroll-area" id="scrollArea">
+    <img id="archImg" src="/api/architecture-diagram?v={{ range(1,99999)|random }}"
+         alt="System Architecture Diagram"
+         class="arch-img" draggable="false" />
+  </div>
+</div>
+
+<!-- Component inventory cards -->
+<div class="arch-cards-section">
+  <h3 class="arch-cards-title" data-i18n="arch.components">Component Inventory</h3>
+  <div class="arch-cards-grid">
+
+    <div class="arch-card card-ui">
+      <div class="card-icon">🖥</div>
+      <h4>Farmer Interface</h4>
+      <ul>
+        <li><code>dashboard.html</code> — live weather + quantum run</li>
+        <li><code>optimizer.html</code> — crop-mix optimizer</li>
+        <li><code>dashboard.js</code> — Chart.js 4.4, form logic</li>
+        <li>Dark green theme · Manrope font · CSS animations</li>
+        <li>Responsive at 980 px breakpoint</li>
+      </ul>
+    </div>
+
+    <div class="arch-card card-backend">
+      <div class="card-icon">⚙</div>
+      <h4>Flask Backend</h4>
+      <ul>
+        <li><code>backend/__init__.py</code> — App factory + CORS</li>
+        <li><code>routes.py</code> — 10+ REST endpoints</li>
+        <li><code>CropService</code> · <code>WeatherService</code></li>
+        <li><code>AgriDataService</code> — CSV-trained model</li>
+        <li><code>FarmInput</code> dataclass + validators</li>
+      </ul>
+    </div>
+
+    <div class="arch-card card-quantum">
+      <div class="card-icon">⚛</div>
+      <h4>Quantum Optimization Module</h4>
+      <ul>
+        <li><code>crop_recommender.py</code> — 5-factor RY circuit</li>
+        <li><code>qiskit_optimizer.py</code> — crop-mix LP</li>
+        <li><code>sampler.py</code> — <code>quantum_state_score()</code></li>
+        <li><code>constraints.py</code> · <code>objective_function.py</code></li>
+        <li><code>circuit_visualizer.py</code> — educational diagrams</li>
+      </ul>
+    </div>
+
+    <div class="arch-card card-ibm">
+      <div class="card-icon">☁</div>
+      <h4>IBM Quantum Cloud</h4>
+      <ul>
+        <li><code>ibmq_qasm_simulator</code> — 2-qubit amp. encoding</li>
+        <li>Real hardware — <code>least_busy(≥2 qubits)</code></li>
+        <li><code>AerSimulator</code> local — RY · shots 256–1024</li>
+        <li>Job polling · 900 s timeout</li>
+        <li>qiskit-ibmq-provider 0.19.2</li>
+      </ul>
+    </div>
+
+    <div class="arch-card card-data">
+      <div class="card-icon">🗄</div>
+      <h4>Data Layer</h4>
+      <ul>
+        <li><code>crop_profiles.json</code> — 5 crops + market data</li>
+        <li><code>agri_historical_data.csv</code> — 20-row training set</li>
+        <li><code>sample_farm_data.csv</code> — legacy reference</li>
+        <li><code>weather_mock.json</code> — offline fallback</li>
+        <li>pandas 1.1.5 + numpy 1.19.5 training pipeline</li>
+      </ul>
+    </div>
+
+    <div class="arch-card card-ext">
+      <div class="card-icon">🌤</div>
+      <h4>External API — Open-Meteo</h4>
+      <ul>
+        <li>Free · No API key required</li>
+        <li>Fetches <code>temperature_2m</code> · <code>precipitation</code></li>
+        <li>Timeout 15 s · configurable via <code>config.py</code></li>
+        <li>Auto-fills rainfall + temperature in dashboard form</li>
+        <li>Drives <code>/api/recommend-crop-live-weather</code></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- Data flow summary -->
+<div class="arch-flow-section">
+  <h3 class="arch-cards-title" data-i18n="arch.flow.title">Request Flow</h3>
+  <div class="arch-flow-steps">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-text">Farmer opens <strong>Dashboard</strong>, enters soil type, rainfall, land size, and optionally fetches live weather by GPS coordinates.</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-text">Browser sends <code>POST /api/recommend-crop</code> (or <code>/api/recommend-crop-live-weather</code>) to Flask backend.</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-text"><strong>Flask Routes</strong> validates input, calls <code>AgriDataService</code> for trained suitability scores and <code>WeatherService</code> for live temperature.</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-text"><strong>CropRecommender</strong> builds a 5-factor classical score per crop (soil·rain·water·land·temp), blends with data model (60/40), encodes into RY circuit, runs on <code>AerSimulator</code>.</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-text">Quantum measurement probabilities P(|1⟩) rank the crops. JSON response includes <code>recommended_crop</code>, <code>ranking</code>, <code>explainability</code>, and <code>weather</code> block.</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-num">6</div>
+      <div class="flow-text"><strong>Dashboard JS</strong> renders Chart.js bar + radar charts, factor breakdown, and advisory messages returned from the API.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // ── Pan + zoom on the diagram image ────────────────────────────────────
+  const img   = document.getElementById("archImg");
+  const wrap  = document.getElementById("scrollArea");
+  let scale   = 1.0;
+  const STEP  = 0.15;
+  const MIN   = 0.4;
+  const MAX   = 3.5;
+
+  function applyScale() {
+    img.style.transform = `scale(${scale})`;
+    img.style.transformOrigin = "top left";
+  }
+
+  document.getElementById("btnZoomIn").addEventListener("click", () => {
+    scale = Math.min(MAX, scale + STEP); applyScale();
+  });
+  document.getElementById("btnZoomOut").addEventListener("click", () => {
+    scale = Math.max(MIN, scale - STEP); applyScale();
+  });
+  document.getElementById("btnReset").addEventListener("click", () => {
+    scale = 1.0; applyScale(); wrap.scrollTo(0, 0);
+  });
+
+  // Mouse-wheel zoom on the diagram
+  wrap.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    scale = e.deltaY < 0
+      ? Math.min(MAX, scale + STEP * 0.6)
+      : Math.max(MIN, scale - STEP * 0.6);
+    applyScale();
+  }, { passive: false });
+
+  // ── Regenerate button ───────────────────────────────────────────────────
+  const btnRegen = document.getElementById("btnRegen");
+  const statusEl = document.getElementById("regenStatus");
+
+  btnRegen.addEventListener("click", async () => {
+    btnRegen.disabled = true;
+    statusEl.textContent = "⏳ Regenerating…";
+    statusEl.style.color = "#FFB300";
+    try {
+      const res  = await fetch("/api/regenerate-architecture", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        statusEl.textContent = "✔ Done! Reloading image…";
+        statusEl.style.color = "#66BB6A";
+        setTimeout(() => {
+          img.src = `/api/architecture-diagram?v=${Date.now()}`;
+          statusEl.textContent = "";
+        }, 900);
+      } else {
+        statusEl.textContent = "✗ Error: " + (data.error || "unknown");
+        statusEl.style.color = "#EF5350";
+      }
+    } catch (err) {
+      statusEl.textContent = "✗ Network error";
+      statusEl.style.color = "#EF5350";
+    } finally {
+      btnRegen.disabled = false;
+    }
+  });
+</script>
+
+<style>
+/* ── Architecture page styles ─────────────────────────────────────────── */
+.arch-hero {
+  text-align: center;
+  padding: 2rem 1rem 0.5rem;
+}
+.arch-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #e8f5e9;
+  margin-bottom: 0.4rem;
+}
+.arch-subtitle {
+  color: #90a4ae;
+  font-size: 0.97rem;
+  max-width: 640px;
+  margin: 0 auto 1.4rem;
+}
+
+/* ── Legend chips ──────────────────────────────────────────────────────── */
+.arch-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1.6rem;
+}
+.leg-chip {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.leg-ui      { background: #1b5e20; color: #a5d6a7; }
+.leg-backend { background: #bf360c; color: #ffccbc; }
+.leg-quantum { background: #4a148c; color: #e1bee7; }
+.leg-ibm     { background: #0d47a1; color: #bbdefb; }
+.leg-data    { background: #263238; color: #b0bec5; }
+.leg-ext     { background: #004d40; color: #b2dfdb; }
+
+/* ── Diagram viewer ────────────────────────────────────────────────────── */
+.arch-diagram-wrap {
+  border: 1px solid #1e2d3d;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+  background: #0a111a;
+}
+.arch-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: #0f1923;
+  border-bottom: 1px solid #1e2d3d;
+  flex-wrap: wrap;
+}
+.arch-btn {
+  background: #1a2c3d;
+  color: #90caf9;
+  border: 1px solid #1e3a5f;
+  padding: 0.3rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: monospace;
+  text-decoration: none;
+  transition: background 0.18s;
+}
+.arch-btn:hover { background: #1e3a5f; }
+.arch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.arch-dl   { color: #80cbc4; border-color: #00695c; }
+.arch-regen { color: #ffb74d; border-color: #e65100; }
+.arch-status {
+  font-size: 0.82rem;
+  font-family: monospace;
+  margin-left: 0.4rem;
+}
+.arch-scroll-area {
+  overflow: auto;
+  max-height: 72vh;
+  cursor: grab;
+  padding: 1rem;
+  background: #0a111a;
+}
+.arch-scroll-area:active { cursor: grabbing; }
+.arch-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  transition: transform 0.18s ease;
+}
+
+/* ── Component cards ───────────────────────────────────────────────────── */
+.arch-cards-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #e8f5e9;
+  margin-bottom: 1rem;
+}
+.arch-cards-section,
+.arch-flow-section {
+  margin-bottom: 2.5rem;
+}
+.arch-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.arch-card {
+  background: #0f1923;
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem;
+  border-left: 3px solid #333;
+}
+.arch-card h4 {
+  font-size: 0.97rem;
+  font-weight: 700;
+  margin: 0.4rem 0 0.6rem;
+  color: #eceff1;
+}
+.arch-card ul {
+  padding-left: 1.1rem;
+  margin: 0;
+  color: #90a4ae;
+  font-size: 0.83rem;
+  line-height: 1.65;
+}
+.arch-card ul code {
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: #b0bec5;
+  background: #1c2833;
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
+}
+.card-icon { font-size: 1.5rem; text-align: center; }
+.card-ui      { border-color: #2e7d32; }
+.card-backend { border-color: #e65100; }
+.card-quantum { border-color: #7b1fa2; }
+.card-ibm     { border-color: #1565c0; }
+.card-data    { border-color: #455a64; }
+.card-ext     { border-color: #00695c; }
+
+/* ── Flow steps ────────────────────────────────────────────────────────── */
+.arch-flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+.flow-step {
+  background: #0f1923;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  flex: 1 1 180px;
+  min-width: 165px;
+  max-width: 240px;
+}
+.flow-num {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: #1b5e20;
+  color: #a5d6a7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.flow-text {
+  color: #90a4ae;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.flow-text strong { color: #cfd8dc; }
+.flow-text code {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #b0bec5;
+  background: #1c2833;
+  padding: 0.05rem 0.28rem;
+  border-radius: 3px;
+}
+.flow-arrow {
+  color: #37474f;
+  font-size: 1.6rem;
+  align-self: center;
+  padding: 0 0.1rem;
+}
+@media (max-width: 980px) {
+  .flow-arrow { display: none; }
+  .arch-flow-steps { flex-direction: column; }
+  .flow-step { max-width: 100%; }
+}
+</style>
+{% endblock %}

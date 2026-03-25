@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="dashboard-hero reveal">
+  <div>
+    <p class="eyebrow" data-i18n="dash.eyebrow">Quantum Decision Dashboard</p>
+    <h2 class="hero-title" data-i18n="dash.title">Quantum Rural Resource Optimizer</h2>
+    <p class="hero-text" data-i18n="dash.subtitle">
+      Enter farmer inputs, run quantum scoring, and view crop probability distribution in one unified dashboard.
+    </p>
+  </div>
+  <div class="dashboard-hero-chip">
+    <i class="fa-solid fa-leaf"></i>
+    <span data-i18n="dash.chip">Rural Green Analytics</span>
+  </div>
+</section>
+
+<section class="dashboard-grid reveal">
+  <article class="panel dashboard-input-panel">
+    <h3 data-i18n="dash.input.title">Farmer Input Data</h3>
+    <form id="dashboard-form" class="grid-form">
+      <label class="field-label">
+        <span data-i18n="dash.soil">Soil Type</span>
+        <select name="soil_type" required>
+          <option value="">Select soil type</option>
+          <option value="Sandy" data-i18n="soil.sandy">Sandy</option>
+          <option value="Loamy" selected data-i18n="soil.loamy">Loamy</option>
+          <option value="Clayey" data-i18n="soil.clayey">Clayey</option>
+          <option value="Silty" data-i18n="soil.silty">Silty</option>
+          <option value="Peaty" data-i18n="soil.peaty">Peaty</option>
+        </select>
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.rainfall">Rainfall (mm)</span>
+        <input type="number" name="rainfall_mm" value="780" min="0" step="1" required />
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.temperature">Temperature (C)</span>
+        <input type="number" name="temperature_c" value="26" step="0.1" />
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.water">Water Availability</span>
+        <select name="water_availability" required>
+          <option value="low" data-i18n="water.low">Low</option>
+          <option value="medium" selected data-i18n="water.medium">Medium</option>
+          <option value="high" data-i18n="water.high">High</option>
+        </select>
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.land">Land Size (acres)</span>
+        <input type="number" name="land_size_acres" value="12" min="0.1" step="0.1" required />
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.latitude">Latitude</span>
+        <input type="number" name="latitude" value="12.9716" step="0.0001" />
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.longitude">Longitude</span>
+        <input type="number" name="longitude" value="77.5946" step="0.0001" />
+      </label>
+
+      <label class="field-label">
+        <span data-i18n="dash.shots">Shots</span>
+        <input type="number" name="shots" value="512" min="64" step="64" required />
+      </label>
+
+      <div class="field-label field-span">
+        <span data-i18n="dash.mode">Compute Mode</span>
+        <div class="mode-row">
+          <label><input type="radio" name="mode" value="local" checked /> <span data-i18n="dash.mode.local">Local Quantum-Inspired</span></label>
+          <label><input type="radio" name="mode" value="ibm" /> <span data-i18n="dash.mode.ibm">IBM Quantum Simulator</span></label>
+        </div>
+      </div>
+
+      <div class="field-label field-span">
+        <span data-i18n="dash.weather.label">Live Weather Sync</span>
+        <div class="mode-row">
+          <label><input type="checkbox" id="use-live-weather" checked /> <span data-i18n="dash.weather.check">Use API rainfall/temperature by location</span></label>
+          <button class="btn secondary-btn" id="fetch-weather-btn" type="button">
+            <i class="fa-solid fa-cloud-rain"></i> <span data-i18n="dash.weather.fetch">Fetch Weather</span>
+          </button>
+        </div>
+        <div id="weather-preview" class="weather-preview" data-i18n="dash.weather.preview">Weather not fetched yet.</div>
+      </div>
+
+      <label class="field-label field-span" id="ibm-token-row" hidden>
+        <span data-i18n="dash.token.label">IBM Quantum API Token (for IBM mode)</span>
+        <input type="password" name="token" placeholder="Paste IBM token" />
+      </label>
+
+      <button class="btn" type="submit">
+        <i class="fa-solid fa-play"></i> <span data-i18n="dash.run">Run Quantum Optimization</span>
+      </button>
+    </form>
+    <div id="dashboard-status" class="status"></div>
+  </article>
+
+  <article class="panel dashboard-results-panel">
+    <h3 data-i18n="dash.result.title">Crop Recommendation</h3>
+    <div id="recommendation-card" class="dashboard-recommendation empty-card" data-i18n="dash.result.empty">
+      Run optimization to see recommendation details.
+    </div>
+
+    <h3 data-i18n="dash.quantum.title">Quantum Circuit Results</h3>
+    <div id="quantum-result-card" class="dashboard-recommendation empty-card" data-i18n="dash.quantum.empty">
+      Quantum backend metadata and measurement counts will appear here.
+    </div>
+  </article>
+</section>
+
+<section class="panel reveal">
+  <h3 data-i18n="dash.chart.section">Probability Distribution of Crops</h3>
+  <p class="muted" data-i18n="dash.chart.desc">Chart.js visualization of measured or inferred quantum probabilities.</p>
+  <div class="dashboard-chart-grid">
+    <div class="chart-card"><h4 data-i18n="dash.chart.prob">Quantum Probability by Crop</h4><canvas id="probabilityChart"></canvas></div>
+    <div class="chart-card"><h4 data-i18n="dash.chart.radar">Crop Comparison Radar</h4><canvas id="radarChart"></canvas></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,4 @@
+land_acres,water_units,budget,risk_tolerance
+20,30000,100000,0.5
+15,18000,65000,0.3
+40,70000,250000,0.7

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-panel reveal">
+  <p class="eyebrow" data-i18n="opt.eyebrow">Quantum + Agriculture Intelligence</p>
+  <h2 class="hero-title" data-i18n="opt.title">Smart Crop Planning for Rural Communities</h2>
+  <p class="hero-text" data-i18n="opt.subtitle">
+    Enter your land, water, and budget details. The optimizer blends practical farm constraints
+    with quantum-inspired scoring to suggest the most efficient crop allocation plans.
+  </p>
+</section>
+
+<section class="workspace-grid reveal">
+  <article class="panel form-panel">
+    <h3 data-i18n="opt.form.title">Farmer Input Form</h3>
+    <p class="muted" data-i18n="opt.form.desc">Simple, farmer-friendly inputs for quick field-level planning.</p>
+    <div class="demo-toolbar">
+      <label for="demo-preset" data-i18n="opt.demo.label">Demo Scenario</label>
+      <select id="demo-preset">
+        <option value="balanced" data-i18n="opt.demo.balanced">Balanced Village Farm</option>
+        <option value="dryland" data-i18n="opt.demo.dryland">Dryland Resource-Constrained</option>
+        <option value="highwater" data-i18n="opt.demo.highwater">High Water Availability</option>
+      </select>
+      <button id="demo-mode-btn" class="btn demo-btn" type="button">
+        <i class="fa-solid fa-bolt"></i> <span data-i18n="opt.demo.run">Run Demo Mode</span>
+      </button>
+    </div>
+    <form id="optimizer-form" class="grid-form">
+      <label class="field-label">
+        <span><i class="fa-solid fa-mountain-sun icon-inline"></i> <span data-i18n="opt.soil">Soil Type</span></span>
+        <select name="soil_type" required>
+          <option value="">Select soil type</option>
+          <option value="Sandy" data-i18n="soil.sandy">Sandy</option>
+          <option value="Loamy" data-i18n="soil.loamy">Loamy</option>
+          <option value="Clayey" data-i18n="soil.clayey">Clayey</option>
+          <option value="Silty" data-i18n="soil.silty">Silty</option>
+          <option value="Peaty" data-i18n="soil.peaty">Peaty</option>
+        </select>
+      </label>
+
+      <label class="field-label">
+        <span><i class="fa-solid fa-ruler-combined icon-inline"></i> <span data-i18n="opt.land">Land Size (acres)</span></span>
+        <input type="number" name="land_size" value="20" min="0.1" step="0.1" required />
+      </label>
+
+      <label class="field-label">
+        <span><i class="fa-solid fa-cloud-rain icon-inline"></i> <span data-i18n="opt.rainfall">Rainfall (mm)</span></span>
+        <input type="number" name="rainfall_mm" value="800" min="0" step="1" required />
+      </label>
+
+      <label class="field-label">
+        <span><i class="fa-solid fa-droplet icon-inline"></i> <span data-i18n="opt.water">Water Availability</span></span>
+        <select name="water_availability" required>
+          <option value="">Select water level</option>
+          <option value="low" data-i18n="water.low">Low</option>
+          <option value="medium" selected data-i18n="water.medium">Medium</option>
+          <option value="high" data-i18n="water.high">High</option>
+        </select>
+      </label>
+
+      <label class="field-label field-span">
+        <span><i class="fa-solid fa-wallet icon-inline"></i> <span data-i18n="opt.budget">Budget</span></span>
+        <input type="number" name="budget" value="100000" min="1" step="1" required />
+      </label>
+
+      <button class="btn" type="submit" data-i18n="opt.submit">Generate Recommendations</button>
+    </form>
+  </article>
+
+  <article class="panel chart-panel">
+    <h3 data-i18n="opt.charts.title">Charts Visualization Area</h3>
+    <p class="muted" data-i18n="opt.charts.desc">Score and resource profile of top recommendations.</p>
+    <div id="chart-area" class="chart-area">
+      <div class="chart-placeholder" data-i18n="opt.charts.empty">Run optimization to view charts.</div>
+    </div>
+  </article>
+</section>
+
+<section class="panel reveal">
+  <h3 data-i18n="opt.results.title">Recommendation Results</h3>
+  <div id="status" class="status"></div>
+  <section id="results" class="results"></section>
+</section>
+
+<section class="workspace-grid reveal">
+  <article class="panel">
+    <h3 data-i18n="opt.explain.title">Explainability Insights</h3>
+    <p class="muted" data-i18n="opt.explain.desc">Why the model chose this crop.</p>
+    <div id="explainability-panel" class="insight-grid">
+      <div class="chart-placeholder" data-i18n="opt.explain.empty">Run optimization to see factor insights.</div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <h3 data-i18n="opt.scenario.title">Scenario Lab</h3>
+    <p class="muted" data-i18n="opt.scenario.desc">Compare recommendations under climate uncertainty.</p>
+    <button id="run-scenario-lab" class="btn" type="button">
+      <i class="fa-solid fa-cloud-sun-rain"></i> <span data-i18n="opt.scenario.run">Run Scenario Lab</span>
+    </button>
+    <div id="scenario-results" class="scenario-results">
+      <div class="chart-placeholder" data-i18n="opt.scenario.empty">Run Scenario Lab to see side-by-side outcomes.</div>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

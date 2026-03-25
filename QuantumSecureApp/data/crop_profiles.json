@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Wheat",
+    "water_per_acre": 1200,
+    "cost_per_acre": 2800,
+    "yield_ton_per_acre": 1.8,
+    "market_price_per_ton": 3200,
+    "risk_index": 0.35,
+    "soil_score": 0.72
+  },
+  {
+    "name": "Millet",
+    "water_per_acre": 700,
+    "cost_per_acre": 1800,
+    "yield_ton_per_acre": 1.2,
+    "market_price_per_ton": 3600,
+    "risk_index": 0.25,
+    "soil_score": 0.81
+  },
+  {
+    "name": "Pulses",
+    "water_per_acre": 900,
+    "cost_per_acre": 2200,
+    "yield_ton_per_acre": 1.0,
+    "market_price_per_ton": 4800,
+    "risk_index": 0.28,
+    "soil_score": 0.76
+  },
+  {
+    "name": "Rice",
+    "water_per_acre": 1800,
+    "cost_per_acre": 3200,
+    "yield_ton_per_acre": 2.4,
+    "market_price_per_ton": 3000,
+    "risk_index": 0.48,
+    "soil_score": 0.64
+  },
+  {
+    "name": "Maize",
+    "water_per_acre": 1000,
+    "cost_per_acre": 2400,
+    "yield_ton_per_acre": 2.0,
+    "market_price_per_ton": 2900,
+    "risk_index": 0.31,
+    "soil_score": 0.74
+  }
+]

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="landing-hero reveal">
+  <div class="landing-copy">
+    <p class="eyebrow" data-i18n="landing.eyebrow">Agri-Tech Intelligence Platform</p>
+    <h2 class="landing-title" data-i18n="landing.title">Quantum Rural Resource Optimizer</h2>
+    <p class="landing-sub" data-i18n="landing.subtitle">
+      A modern decision platform that helps farmers plan crops with quantum-inspired intelligence,
+      balancing soil, rainfall, water availability, and expected yield.
+    </p>
+    <div class="hero-cta-row">
+      <a class="btn" href="{{ url_for('main.optimizer_page') }}">
+        <i class="fa-solid fa-seedling"></i> <span data-i18n="landing.cta.optimizer">Launch Optimizer</span>
+      </a>
+      <a class="btn" href="{{ url_for('main.optimizer_page') }}?demo=1">
+        <i class="fa-solid fa-flask-vial"></i> <span data-i18n="landing.cta.demo">Quick Demo for Judges</span>
+      </a>
+      <span class="hero-chip"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="landing.chip.expo">Expo Demo Ready</span></span>
+    </div>
+  </div>
+  <div class="landing-glass-art">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="metric-pod">
+      <p data-i18n="landing.metric.confidence">Prediction Confidence</p>
+      <h3>92%</h3>
+      <span data-i18n="landing.metric.qiskit">Qiskit Simulation</span>
+    </div>
+  </div>
+</section>
+
+<section class="feature-grid reveal">
+  <article class="feature-card reveal-card">
+    <div class="feature-icon"><i class="fa-solid fa-file-pen"></i></div>
+    <h3 data-i18n="landing.feature1.title">Farmer-Friendly Input</h3>
+    <p data-i18n="landing.feature1.desc">Enter simple farm data in seconds using a guided form.</p>
+  </article>
+  <article class="feature-card reveal-card">
+    <div class="feature-icon"><i class="fa-solid fa-atom"></i></div>
+    <h3 data-i18n="landing.feature2.title">Quantum-Inspired Engine</h3>
+    <p data-i18n="landing.feature2.desc">Uses Qiskit circuits to score crop suitability intelligently.</p>
+  </article>
+  <article class="feature-card reveal-card">
+    <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+    <h3 data-i18n="landing.feature3.title">Animated Insights</h3>
+    <p data-i18n="landing.feature3.desc">Visualize suitability, water usage, and yield in beautiful charts.</p>
+  </article>
+</section>
+
+<section class="startup-stats reveal">
+  <div class="stat-item">
+    <h4>4</h4>
+    <p data-i18n="landing.stat.crops">Crop Choices</p>
+  </div>
+  <div class="stat-item">
+    <h4>3</h4>
+    <p data-i18n="landing.stat.charts">Live Charts</p>
+  </div>
+  <div class="stat-item">
+    <h4>1</h4>
+    <p data-i18n="landing.stat.recommendation">Best Recommendation</p>
+  </div>
+  <div class="stat-item">
+    <h4>100%</h4>
+    <p data-i18n="landing.stat.responsive">Responsive UI</p>
+  </div>
+</section>
+{% endblock %}
